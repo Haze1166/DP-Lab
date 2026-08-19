@@ -170,7 +170,152 @@ Bob's Preferences: Max Budget $30000.0, 2 BHK min.
 Evaluating 'Sunrise Apartments' -> Match Score: 100.0%
 Evaluating 'Luxury Villa' -> Match Score: 0.0%
 ```
+## 📊 UML Class Diagram
+```mermaid
+classDiagram
+    %% ==========================================
+    %% Domain Models & Authorization
+    %% ==========================================
+    class Role {
+        <<enumeration>>
+        TENANT
+        OWNER
+        ADMIN
+    }
 
+    class User {
+        -int id
+        -String name
+        -Role role
+        +getId() int
+        +getName() String
+        +getRole() Role
+    }
+    User --> Role : has
+
+    class Property {
+        -String title
+        -String type
+        -double price
+        -int bedrooms
+        +getTitle() String
+        +getType() String
+        +getPrice() double
+        +getBedrooms() int
+    }
+
+    class Preference {
+        -double maxBudget
+        -int requiredBedrooms
+        +getMaxBudget() double
+        +getRequiredBedrooms() int
+    }
+
+    %% ==========================================
+    %% 1. Singleton Pattern (Database)
+    %% ==========================================
+    class DatabaseManager {
+        <<Singleton>>
+        -static DatabaseManager instance
+        -Connection connection
+        -String url
+        -DatabaseManager()
+        +static getInstance() DatabaseManager
+        +getConnection() Connection
+        -initializeDatabase()
+    }
+
+    %% ==========================================
+    %% 2. Abstract Factory Pattern
+    %% ==========================================
+    class AccommodationFactory {
+        <<interface>>
+        +createAccommodation(title, price, bedrooms) Property
+    }
+    class ApartmentFactory {
+        +createAccommodation(title, price, bedrooms) Property
+    }
+    class PGFactory {
+        +createAccommodation(title, price, bedrooms) Property
+    }
+    ApartmentFactory ..|> AccommodationFactory
+    PGFactory ..|> AccommodationFactory
+    AccommodationFactory --> Property : Creates
+
+    %% ==========================================
+    %% 3. Observer Pattern (Notifications)
+    %% ==========================================
+    class Observer {
+        <<interface>>
+        +update(property: Property)
+    }
+    class UserNotifier {
+        -User user
+        +update(property: Property)
+    }
+    class PropertySubject {
+        -List~Observer~ observers
+        +addObserver(o: Observer)
+        +removeObserver(o: Observer)
+        +notifyObservers(p: Property)
+    }
+    UserNotifier ..|> Observer
+    UserNotifier --> User : Notifies
+    PropertySubject o--> Observer : Manages
+
+    %% ==========================================
+    %% 4. Proxy Pattern (Authorization/RBAC)
+    %% ==========================================
+    class PropertyService {
+        <<interface>>
+        +addProperty(p: Property)
+        +viewProperties()
+    }
+    class PropertyServiceImpl {
+        -PropertySubject subject
+        +addProperty(p: Property)
+        +viewProperties()
+    }
+    class PropertyServiceProxy {
+        -PropertyServiceImpl realService
+        -User currentUser
+        +addProperty(p: Property)
+        +viewProperties()
+    }
+    
+    PropertyServiceImpl ..|> PropertyService
+    PropertyServiceProxy ..|> PropertyService
+    PropertyServiceProxy o--> PropertyServiceImpl : Wraps (Proxy)
+    PropertyServiceProxy --> User : Checks Auth
+    PropertyServiceImpl --> PropertySubject : Triggers Event
+    PropertyServiceImpl --> DatabaseManager : Persists to DB
+
+    %% ==========================================
+    %% 5. Bridge Pattern (Matching System)
+    %% ==========================================
+    class MatchingAlgorithm {
+        <<interface>>
+        +calculateScore(p: Property, pref: Preference) double
+    }
+    class BudgetAlgorithm {
+        +calculateScore(p: Property, pref: Preference) double
+    }
+    class MatchingCriteria {
+        <<abstract>>
+        #MatchingAlgorithm algorithm
+        +MatchingCriteria(algo: MatchingAlgorithm)
+        +evaluateAndPrint(p: Property, pref: Preference)*
+    }
+    class StrictCriteria {
+        +evaluateAndPrint(p: Property, pref: Preference)
+    }
+    
+    BudgetAlgorithm ..|> MatchingAlgorithm
+    StrictCriteria --|> MatchingCriteria
+    MatchingCriteria o--> MatchingAlgorithm : Bridge (Has-A)
+    MatchingAlgorithm --> Property : Evaluates
+    MatchingAlgorithm --> Preference : Compares against
+```
 ---
 
 ## 🔮 Part 2 (Roadmap)
