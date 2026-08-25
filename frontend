@@ -1,0 +1,54 @@
+bro
+
+why is the frontend not connecting to the backend
+
+backend is running
+url is correct
+port is correct
+endpoint is correct
+
+and somehow
+
+nothing
+
+i changed the code
+nothing
+
+i restarted the server
+nothing
+
+i restarted vscode
+nothing
+
+i stared at the screen for 10 minutes
+still nothing
+
+then i check the console and it's just:
+
+ERR_CONNECTION_REFUSED
+
+okay cool
+
+very helpful
+
+frontend and backend are literally in the same project and they still refuse to talk to each other
+
+at this point i'm not debugging anymore
+
+i'm just asking two localhost ports to communicate like divorced parents
+
+and the worst part?
+
+i already know the fix is probably going to be some stupid thing like
+
+http://localhost:5000
+
+instead of
+
+http://localhost:5001
+
+and i'm going to spend 2 hours finding that out
+
+i hate frontend
+
+that's it
